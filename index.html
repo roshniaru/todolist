@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="todo">
+    <h1>To-Do List</h1>
+    <div class="input">
+    <input type="text" placeholder="category like studies,work trips...." id="taskcategory">
+     <input type="text" placeholder="Add a TO-DO" id="todoinput">
+      <input type="datetime-local" id="remaindertime">
+      <button onclick="add()" class="btn">Add</button>
+    </div>
+    <ul id="todolist"></ul>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    function add() {
+      const input = document.getElementById("todoinput");
+      const categoryinput =document.getElementById("taskcategory");
+      const remainderinput =document.getElementById("remaindertime")
+      const taskName = input.value.trim();
+      const categoryvalue =categoryinput.value.trim();
+      const remaindervalue =remainderinput.value.trim();
+
+
+      const promise = new Promise((resolve, reject) => {
+        if (taskName === "" ||categoryvalue === "" || remaindervalue ==="" ) {
+          reject("fill all the empty field!");
+        } else {
+          const newTask = {
+            id: Math.floor(Math.random() * 10000), 
+            category:categoryvalue,
+            name: taskName,
+            completed: false,
+            remainderinput:remaindervalue,
+            createdAt: new Date().toLocaleString()
+          };
+          tasks.push(newTask);
+          resolve("Task added successfully!");
+        }
+      });
+
+      promise
+        .then((msg) => {
+          console.log(msg);
+          input.value = "";
+          categoryinput.value ="";
+          remainderinput.value="";
+          viewTasks();
+        })
+        .catch((error) => {
+          alert(error);
+        });
+    }
+    function viewTasks() {
+  const list = document.getElementById("todolist");
+  list.innerHTML = "";
+
+  if (tasks.length === 0) {
+    list.innerHTML = "<li>No tasks found!</li>";
+    return;
+  }
+
+  const grouped = {};
+  for (let task of tasks) {
+    if (!grouped[task.category])
+     grouped[task.category] = [];
+    grouped[task.category].push(task);
+  }
+
+  for (let category in grouped) {
+    const catBox = document.createElement("li");
+    catBox.className = "category-box";
+    catBox.innerHTML = `<h3>${category}</h3>`;
+
+    const ul = document.createElement("ul");
+
+    for (let task of grouped[category]) {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        ${task.completed ? "<s>" + task.name + "</s>" : task.name}
+        <br><small>${task.createdAt}</small>
+        <br><small>Remainder: ${task.remainderinput}</small>
+        <br>
+        <button onclick="markCompleted(${task.id})">Done</button>
+        <button onclick="deleteTask(${task.id})">Delete</button>
+      `;
+      ul.appendChild(li);
+    }
+
+    catBox.appendChild(ul);
+    list.appendChild(catBox);
+  }
+}
+
+
+    
+    function deleteTask(id) {
+      try {
+        const index = tasks.findIndex(task => task.id === id);
+        if (index === -1) {
+          throw new Error("Task not found!");
+        }
+        tasks.splice(index, 1);
+        viewTasks();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    function markCompleted(id) {
+      const t = tasks.find(task => task.id === id);
+      if (t) {
+        t.completed = true;
+        viewTasks();
+      } else {
+        alert("Task not found!");
+      }
+    }
+  </script>
+</body>
+</html>
